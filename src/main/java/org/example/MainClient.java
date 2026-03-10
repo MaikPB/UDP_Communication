@@ -4,22 +4,8 @@ public class MainClient {
 
     public static void main(String[] args) {
 
-        Client client = new Client("Maikol");
+        Client client = new Client();
+        client.avvia("localhost", 5000);
 
-        if (client.connetti("localhost", 3000) == 1) {
-
-            String messaggio = "";
-
-            while (!messaggio.equals("exit")) {
-
-                messaggio = client.scrivi();
-
-                if (!messaggio.equals("exit")) {
-                    client.leggi();
-                }
-            }
-
-            client.chiudi();
-        }
     }
 }

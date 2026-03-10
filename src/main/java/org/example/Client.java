@@ -1,70 +1,44 @@
 package org.example;
 
 import java.io.*;
-import java.net.Socket;
+import java.net.*;
+import java.util.Scanner;
 
 public class Client {
 
-    private String nome;
     private Socket socket;
+    private BufferedReader in;
+    private PrintWriter out;
 
-    public Client(String nome) {
-        this.nome = nome;
-    }
+    public void avvia(String host, int porta) {
 
-    public int connetti(String server, int porta) {
         try {
-            socket = new Socket(server, porta);
-            System.out.println("Client connesso al server\n" + "Scrivere 'exit' per chiudere le connessioni");
-            return 1;
-        } catch (IOException e) {
-            System.out.println("Errore connessione");
-            e.printStackTrace();
-            return 0;
-        }
-    }
 
-    public String scrivi() {
-        try {
-            BufferedReader tastiera = new BufferedReader(
-                    new InputStreamReader(System.in));
+            socket = new Socket(host, porta);
 
-            PrintWriter out = new PrintWriter(
-                    socket.getOutputStream(), true);
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            out = new PrintWriter(socket.getOutputStream(), true);
 
-            System.out.print("CLIENT: ");
-            String messaggio = tastiera.readLine();
+            Scanner scanner = new Scanner(System.in);
 
-            out.println(messaggio);
-            return messaggio;
+            System.out.println("Inserisci un messaggio:");
+            String messaggio = scanner.nextLine();
+
+            scrivi(messaggio);
+
+            String risposta = leggi();
+            System.out.println("Risposta dal server: " + risposta);
 
         } catch (IOException e) {
             e.printStackTrace();
-            return "";
         }
     }
 
-    public String leggi() {
-        try {
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream()));
-
-            String messaggio = in.readLine();
-            System.out.println("SERVER: " + messaggio);
-            return messaggio;
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return "";
-        }
+    public void scrivi(String messaggio) {
+        out.println(messaggio);
     }
 
-    public void chiudi() {
-        try {
-            socket.close();
-            System.out.println("Client chiuso");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    public String leggi() throws IOException {
+        return in.readLine();
     }
 }
